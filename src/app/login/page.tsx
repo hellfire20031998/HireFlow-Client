@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
 import type { LoginFormData, SignupFormData } from "@/components/auth/AuthForm";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,9 +10,17 @@ import { login as loginApi } from "@/lib/auth-api";
 import type { LoginResponse } from "@/lib/types";
 
 export default function LoginPage() {
-  const { login: setAuth } = useAuth();
+  const router = useRouter();
+  const { login: setAuth, isAuthenticated, isLoading } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (isAuthenticated) {
+      router.replace("/dashboard");
+    }
+  }, [isLoading, isAuthenticated, router]);
 
   async function handleSubmit(data: LoginFormData | SignupFormData) {
     if (!("username" in data)) return;
@@ -36,6 +45,10 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (!isLoading && isAuthenticated) {
+    return null;
   }
 
   return (

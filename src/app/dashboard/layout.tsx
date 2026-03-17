@@ -19,6 +19,8 @@ const DASHBOARD_LINKS: { prefix: RolePrefix; label: string; path: string }[] = [
   { prefix: "SYSTEM", label: "System", path: "/dashboard/system" },
   { prefix: "CLIENT", label: "Client", path: "/dashboard/client" },
   { prefix: "CLIENT", label: "Company details", path: "/dashboard/client/tenant" },
+  { prefix: "SYSTEM", label: "Jobs", path: "/dashboard/jobs" },
+  { prefix: "CLIENT", label: "Jobs", path: "/dashboard/jobs" },
   { prefix: "CANDIDATE", label: "Candidate", path: "/dashboard/candidate" },
   { prefix: "INTERVIEWER", label: "Interviewer", path: "/dashboard/interviewer" },
 ];
@@ -44,18 +46,23 @@ export default function DashboardLayout({
     return null;
   }, [pathname]);
 
+  const isJobsRoute = pathname.startsWith("/dashboard/jobs");
+  const canAccessJobs = currentPrefix === "CLIENT" || currentPrefix === "SYSTEM";
+
   useEffect(() => {
     if (isLoading) return;
     if (!isAuthenticated) {
       window.location.href = "/login";
       return;
     }
+    if (isJobsRoute && !canAccessJobs) {
+      window.location.href = "/dashboard";
+      return;
+    }
     if (requiredPrefix && currentPrefix && requiredPrefix !== currentPrefix) {
-      // User is authenticated but trying to access a dashboard that does not match their role.
-      // Send them to their own dashboard instead.
       window.location.href = "/dashboard";
     }
-  }, [isAuthenticated, isLoading, requiredPrefix, currentPrefix]);
+  }, [isAuthenticated, isLoading, requiredPrefix, currentPrefix, isJobsRoute, canAccessJobs]);
 
   if (isLoading || !isAuthenticated) {
     return (
@@ -83,19 +90,24 @@ export default function DashboardLayout({
         <nav className="p-4 space-y-1">
           {DASHBOARD_LINKS.filter(
             ({ prefix }) => !currentPrefix || prefix === currentPrefix
-          ).map(({ path, label }) => (
-            <Link
-              key={path}
-              href={path}
-              className={`block rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
-                pathname === path
-                  ? "bg-cyan-500/20 text-cyan-400"
-                  : "text-slate-400 hover:bg-slate-800 hover:text-white"
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
+          ).map(({ path, label, prefix }) => {
+            const isActive =
+              pathname === path ||
+              (path === "/dashboard/jobs" && pathname.startsWith("/dashboard/jobs"));
+            return (
+              <Link
+                key={`${path}-${prefix}`}
+                href={path}
+                className={`block rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-cyan-500/20 text-cyan-400"
+                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                }`}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
       </aside>
 

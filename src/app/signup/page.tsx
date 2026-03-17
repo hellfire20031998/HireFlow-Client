@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
 import type { LoginFormData, SignupFormData } from "@/components/auth/AuthForm";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,10 +10,18 @@ import { registerByRole } from "@/lib/auth-api";
 import type { SignupRequest } from "@/lib/types";
 
 export default function SignupPage() {
-  const { login: setAuth } = useAuth();
+  const router = useRouter();
+  const { login: setAuth, isAuthenticated, isLoading } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (isAuthenticated) {
+      router.replace("/dashboard");
+    }
+  }, [isLoading, isAuthenticated, router]);
 
   async function handleSubmit(data: LoginFormData | SignupFormData) {
     if (!("firstName" in data)) return;
@@ -43,6 +52,10 @@ export default function SignupPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (!isLoading && isAuthenticated) {
+    return null;
   }
 
   if (success) {
