@@ -112,6 +112,8 @@ export interface JobDto {
   created_by_name?: string;
   tenantId?: number;
   tenant_id?: number;
+  tenantName?: string;
+  tenant_name?: string;
   lastUpdatedBy?: number | null;
   last_updated_by?: number | null;
   lastUpdatedByName?: string | null;

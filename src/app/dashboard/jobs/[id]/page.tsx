@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { getJob } from "@/lib/job-api";
 import type { JobResponse } from "@/lib/job-types";
-import { useJobHeaders } from "../layout";
+import { useJobHeaders } from "../job-layout-context";
 
 function formatDate(iso?: string): string {
   if (!iso) return "—";
@@ -59,27 +59,22 @@ export default function JobDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  useEffect(() => {
     if (!id || Number.isNaN(id)) {
       setError("Invalid job ID");
       setLoading(false);
       return;
     }
+    let cancelled = false;
     setLoading(true);
     setError(null);
-    try {
-      const res = await getJob(id, headers);
-      setData(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load job");
-    } finally {
-      setLoading(false);
-    }
-  }, [id, headers]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+    getJob(id, headers)
+      .then((res) => { if (!cancelled) setData(res); })
+      .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load job"); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, headers.accessToken]);
 
   if (loading) return <div className="text-slate-400">Loading…</div>;
   if (error || !data) {

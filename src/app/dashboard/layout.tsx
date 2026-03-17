@@ -22,6 +22,7 @@ const DASHBOARD_LINKS: { prefix: RolePrefix; label: string; path: string }[] = [
   { prefix: "SYSTEM", label: "Jobs", path: "/dashboard/jobs" },
   { prefix: "CLIENT", label: "Jobs", path: "/dashboard/jobs" },
   { prefix: "CANDIDATE", label: "Candidate", path: "/dashboard/candidate" },
+  { prefix: "CANDIDATE", label: "Jobs", path: "/dashboard/candidate/jobs" },
   { prefix: "INTERVIEWER", label: "Interviewer", path: "/dashboard/interviewer" },
 ];
 
@@ -93,7 +94,7 @@ export default function DashboardLayout({
           ).map(({ path, label, prefix }) => {
             const isActive =
               pathname === path ||
-              (path === "/dashboard/jobs" && pathname.startsWith("/dashboard/jobs"));
+              pathname.startsWith(path + "/");
             return (
               <Link
                 key={`${path}-${prefix}`}

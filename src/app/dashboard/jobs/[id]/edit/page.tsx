@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { getJob, updateJob } from "@/lib/job-api";
 import type { JobDto, UpdateJobRequest } from "@/lib/job-types";
 import { JobForm } from "@/components/job/JobForm";
-import { useJobEnums, useJobHeaders } from "../../layout";
+import { useJobEnums, useJobHeaders } from "../../job-layout-context";
 
 export default function EditJobPage() {
   const params = useParams();

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { createJob } from "@/lib/job-api";
 import type { CreateJobRequest, UpdateJobRequest } from "@/lib/job-types";
 import { JobForm } from "@/components/job/JobForm";
-import { useJobEnums, useJobHeaders } from "../layout";
+import { useJobEnums, useJobHeaders } from "../job-layout-context";
 
 export default function CreateJobPage() {
   const router = useRouter();

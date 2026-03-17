@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   getAllJobs,
@@ -9,7 +9,7 @@ import {
 } from "@/lib/job-api";
 import type { JobResponse } from "@/lib/job-types";
 import { useAuth } from "@/contexts/AuthContext";
-import { useJobHeaders } from "./layout";
+import { useJobHeaders } from "./job-layout-context";
 
 function formatDate(iso?: string): string {
   if (!iso) return "—";
@@ -28,8 +28,8 @@ function getJobDisplay(job: JobResponse["job"]) {
     department: (j.department as string) ?? "—",
     location: (j.location as string) ?? "—",
     locationType: (j.locationType as string) ?? (j.location_type as string) ?? "—",
-    minSalary: (j.minSalary as number) ?? undefined,
-    maxSalary: (j.maxSalary as number) ?? undefined,
+    minSalary: (j.minSalary as number) ?? (j.min_salary as number) ?? undefined,
+    maxSalary: (j.maxSalary as number) ?? (j.max_salary as number) ?? undefined,
     salaryCurrency:
       (j.salaryCurrency as string) ?? (j.salary_currency as string) ?? undefined,
     salaryType:
@@ -88,37 +88,39 @@ export default function JobsListPage() {
     clientUser ? "tenant" : "all"
   );
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      if (filter === "creator" && user?.id) {
-        const list = await getAllJobsByCreator(user.id, headers);
-        setJobs(list);
-      } else if (filter === "tenant" && user?.tenant?.id) {
-        const list = await getAllJobsByTenant(user.tenant.id, headers);
-        setJobs(list);
-      } else if (!clientUser) {
-        const list = await getAllJobs(headers);
-        setJobs(list);
-      } else {
-        setJobs([]);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load jobs");
-      setJobs([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [filter, clientUser, user?.id, user?.tenant?.id, headers]);
-
   useEffect(() => {
     if (clientUser && filter === "all") setFilter("tenant");
   }, [clientUser, filter]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    (async () => {
+      try {
+        let list: JobResponse[];
+        if (filter === "creator" && user?.id) {
+          list = await getAllJobsByCreator(user.id, headers);
+        } else if (filter === "tenant" && user?.tenant?.id) {
+          list = await getAllJobsByTenant(user.tenant.id, headers);
+        } else if (!clientUser) {
+          list = await getAllJobs(headers);
+        } else {
+          list = [];
+        }
+        if (!cancelled) setJobs(list);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load jobs");
+          setJobs([]);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter, clientUser, user?.id, user?.tenant?.id, headers.accessToken]);
 
   return (
     <div className="space-y-6">
