@@ -24,6 +24,9 @@ const DASHBOARD_LINKS: { prefix: RolePrefix; label: string; path: string }[] = [
   { prefix: "CANDIDATE", label: "Candidate", path: "/dashboard/candidate" },
   { prefix: "CANDIDATE", label: "Jobs", path: "/dashboard/candidate/jobs" },
   { prefix: "INTERVIEWER", label: "Interviewer", path: "/dashboard/interviewer" },
+  { prefix: "INTERVIEWER", label: "Video Interview", path: "/interview" },
+  { prefix: "CLIENT", label: "Video Interview", path: "/interview" },
+  { prefix: "CANDIDATE", label: "Video Interview", path: "/interview" },
 ];
 
 export default function DashboardLayout({

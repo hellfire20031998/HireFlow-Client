@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@stomp/stompjs": "^7.3.0",
     "axios": "^1.7.0",
     "next": "^15.0.3",
     "react": "^19.0.0",
